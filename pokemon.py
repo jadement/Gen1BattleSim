@@ -1,0 +1,92 @@
+import sqlite3
+from stats import Stats
+
+class Pokemon:
+    '''
+    Class that represents a single Pokemon with an ID number, types, name, and stats
+    Stats are broken down into base stats, DVs, and stat experience
+    '''
+    
+    def __init__(self, id, level=100, randomize=False):
+        '''
+        Initialization for the Pokemon class
+        Loads data from the database based on the given ID number
+        '''
+        self.id = id
+        self.level = level
+        data_row = self.load_pokemon_from_db(self.id)
+        self.name = data_row[0]
+        self.type1 = data_row[1]
+        self.type2 = data_row[2]
+        baseStats = {'hp': data_row[3],
+                     'attack': data_row[4],
+                     'defense': data_row[5],
+                     'speed': data_row[6],
+                     'special': data_row[7]}
+        self.stats = Stats(baseStats, self.level, randomize)
+        
+    def load_pokemon_from_db(self, id):
+        '''
+        Loads Pokemon information from pokemon.db given the Pokemon's ID
+        Returns data for Pikachu by default
+        '''
+        conn = sqlite3.connect("data/pokemon.db")
+        cursor = conn.cursor()
+        
+        query = """
+        SELECT p.Name, p.Type1, p.Type2, p.HP, p.Attack, p.Defense, p.Speed, p.Special
+        FROM pokemon p
+        WHERE p.ID = ?
+        """
+        
+        cursor.execute(query, (id,))
+        row = cursor.fetchone()
+        
+        conn.close()
+        
+        if (row):
+            return row
+        else:
+            print(f"Pokémon with ID {id} not found.")
+            return (25, 'Pikachu', 3, None, 35, 55, 30, 90, 50)
+        
+    def randomize_dvs(self):
+        '''Randomize DVs'''
+        self.stats.randomize_dvs()
+        self.stats.calculate_final_stats()  # Reset final stats whenever DVs are changed
+
+    def getName(self):
+        '''Getter for name'''
+        return self.name
+    
+    def getType1(self):
+        '''Getter for primary type'''
+        return self.type1
+
+    def getType2(self):
+        '''Getter for secondary type'''
+        return self.type2
+
+    def getCurrentHP(self):
+        '''Getter for current HP'''
+        return self.stats.final_stats['current_hp']
+    
+    def getMaxHP(self):
+        '''Getter for max HP'''
+        return self.stats.final_stats['max_hp']
+    
+    def getAttack(self):
+        '''Getter for attack'''
+        return self.stats.final_stats['attack']
+    
+    def getDefense(self):
+        '''Getter for defense'''
+        return self.stats.final_stats['defense']
+    
+    def getSpeed(self):
+        '''Getter for speed'''
+        return self.stats.final_stats['speed']
+    
+    def getSpecial(self):
+        '''Getter for special'''
+        return self.stats.final_stats['special']
