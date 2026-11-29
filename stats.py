@@ -10,13 +10,15 @@ class Stats:
         '''
         self.base = base
         
-        # Randomize DVs and stat experience if requested. Otherwise default to max
+        # Randomize DVs and stat experience if requested.
         if randomize:
             self.dvs = self.randomize_dvs()
             self.stat_exp = self.randomize_stat_exp()
+        # Set all stats to 25600 stat exp, equivalent to using 10 of each vitamin. DVs are set to the max value, 15
         elif vitamins:
             self.dvs = {'hp': 15, 'attack': 15, 'defense': 15, 'speed': 15, 'special': 15}
             self.stat_exp = {'hp': 25600, 'attack': 25600, 'defense': 25600, 'speed': 25600, 'special': 25600}
+        # Set all DVs and stat exp to the max value, 15 and 65535 respectively.
         else:
             self.dvs = {'hp': 15, 'attack': 15, 'defense': 15, 'speed': 15, 'special': 15}
             self.stat_exp = {'hp': 65535, 'attack': 65535, 'defense': 65535, 'speed': 65535, 'special': 65535}
@@ -71,7 +73,7 @@ class Stats:
     def randomize_stat_exp(self):
         '''
         Generate random stat experience between 0 and 65535. 
-        Simulated by giving between 0-10 of each vitamin (2560 stat exp each)
+        Simulated by first giving between 0-10 of each vitamin (2560 stat exp each)
         From there, stat experience from wild encounters is approximated by KOing a random number of:
         Jigglypuff (HP: 115, Attack: 45, Defense: 20, Speed: 20, Special: 25)
         Dugtrio (HP: 35, Attack: 80, Defense: 50, Speed: 120, Special: 70)
@@ -79,7 +81,7 @@ class Stats:
         Graveler (HP: 55, Attack: 95, Defense: 115, Speed: 35, Special: 45)
         Ditto (HP: 48, Attack: 48, Defense: 48, Speed: 48, Special: 48)
         
-        This is by no means a perfect set of Pokemon, slightly favoring attack and special, but it's a decent approximation.
+        This is by no means a perfect way to randomize stats, slightly favoring attack and special, but it's a decent approximation and always gives possible stat spreads.
         '''
         jigglypuff_kos = randint(0, 180)
         dugtrio_kos = randint(0, 90)
