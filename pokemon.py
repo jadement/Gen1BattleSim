@@ -7,7 +7,7 @@ class Pokemon:
     Stats are broken down into base stats, DVs, and stat experience
     '''
     
-    def __init__(self, id, level=100, randomize=False):
+    def __init__(self, id, level=100, randomize=False, vitamins=False):
         '''
         Initialization for the Pokemon class
         Loads data from the database based on the given ID number
@@ -23,7 +23,7 @@ class Pokemon:
                      'defense': data_row[5],
                      'speed': data_row[6],
                      'special': data_row[7]}
-        self.stats = Stats(baseStats, self.level, randomize)
+        self.stats = Stats(baseStats, self.level, randomize, vitamins)
         
     def load_pokemon_from_db(self, id):
         '''

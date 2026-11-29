@@ -4,7 +4,7 @@ from random import randint
 class Stats:
     '''Class to hold stat information and calculate final stats'''
     
-    def __init__(self, base, level, randomize):
+    def __init__(self, base, level, randomize=False, vitamins=False):
         '''
         Initialize base stats, DVs, stat experience, and associated level
         '''
@@ -14,6 +14,9 @@ class Stats:
         if randomize:
             self.dvs = self.randomize_dvs()
             self.stat_exp = self.randomize_stat_exp()
+        elif vitamins:
+            self.dvs = {'hp': 15, 'attack': 15, 'defense': 15, 'speed': 15, 'special': 15}
+            self.stat_exp = {'hp': 25600, 'attack': 25600, 'defense': 25600, 'speed': 25600, 'special': 25600}
         else:
             self.dvs = {'hp': 15, 'attack': 15, 'defense': 15, 'speed': 15, 'special': 15}
             self.stat_exp = {'hp': 65535, 'attack': 65535, 'defense': 65535, 'speed': 65535, 'special': 65535}
@@ -68,12 +71,24 @@ class Stats:
     def randomize_stat_exp(self):
         '''
         Generate random stat experience between 0 and 65535. 
-        Not restricted to legal values because it isn't that important and requires a lot of database calls
+        Simulated by giving between 0-10 of each vitamin (2560 stat exp each)
+        From there, stat experience from wild encounters is approximated by KOing a random number of:
+        Jigglypuff (HP: 115, Attack: 45, Defense: 20, Speed: 20, Special: 25)
+        Dugtrio (HP: 35, Attack: 80, Defense: 50, Speed: 120, Special: 70)
+        Abra (HP: 25, Attack: 20, Defense: 15, Speed: 90, Special: 105)
+        Graveler (HP: 55, Attack: 95, Defense: 115, Speed: 35, Special: 45)
+        Ditto (HP: 48, Attack: 48, Defense: 48, Speed: 48, Special: 48)
+        
+        This is by no means a perfect set of Pokemon, slightly favoring attack and special, but it's a decent approximation.
         '''
-        return {
-            'hp': randint(0, 65535),
-            'attack': randint(0, 65535),
-            'defense': randint(0, 65535),
-            'speed': randint(0, 65535),
-            'special': randint(0, 65535)            
-        }
+        jigglypuff_kos = randint(0, 180)
+        dugtrio_kos = randint(0, 90)
+        abra_kos = randint(0, 210)
+        graveler_kos = randint(0, 270)
+        ditto_kos = randint(0, 180)
+
+        return {'hp': min(2560*randint(0, 10) + 115*jigglypuff_kos + 35*dugtrio_kos + 25*abra_kos + 55*graveler_kos + 48*ditto_kos, 65535),
+                'attack': min(2560*randint(0, 10) + 45*jigglypuff_kos + 80*dugtrio_kos + 20*abra_kos + 95*graveler_kos + 48*ditto_kos, 65535),
+                'defense': min(2560*randint(0, 10) + 20*jigglypuff_kos + 50*dugtrio_kos + 15*abra_kos + 115*graveler_kos + 48*ditto_kos, 65535),
+                'speed': min(2560*randint(0, 10) + 20*jigglypuff_kos + 120*dugtrio_kos + 90*abra_kos + 35*graveler_kos + 48*ditto_kos, 65535),
+                'special': min(2560*randint(0, 10) + 25*jigglypuff_kos + 70*dugtrio_kos + 105*abra_kos + 45*graveler_kos + 48*ditto_kos, 65535)}
